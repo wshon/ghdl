@@ -49,7 +49,11 @@ jobs:
       - name: Collect
         run: |
           ls -la zig-out/bin/
-          cp zig-out/bin/ghdl* /tmp/artifact.bin || true
+          if [ "${{ matrix.target }}" = "x86_64-windows" ] || [ "${{ matrix.target }}" = "aarch64-windows" ]; then
+            cp zig-out/bin/ghdl.exe /tmp/artifact.bin
+          else
+            cp zig-out/bin/ghdl /tmp/artifact.bin
+          fi
           ls -la /tmp/artifact.bin
       - name: Upload
         env:
