@@ -45,17 +45,8 @@ jobs:
         with:
           version: 0.17.1
       - name: Build
-        run: zig build -Drelease -Dtarget=${{ matrix.target }}
-      - name: Collect
-        run: |
-          ls -la zig-out/bin/
-          if [ "${{ matrix.target }}" = "x86_64-windows" ] || [ "${{ matrix.target }}" = "aarch64-windows" ]; then
-            cp zig-out/bin/ghdl.exe /tmp/artifact.bin
-          else
-            cp zig-out/bin/ghdl /tmp/artifact.bin
-          fi
-          ls -la /tmp/artifact.bin
+        run: zig build -Dtarget=${{ matrix.target }}
       - name: Upload
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release upload ${{ github.ref_name }} /tmp/artifact.bin --clobber
+        run: gh release upload "${{ github.ref_name }}" "zig-out/bin/ghdl${{ endsWith(matrix.target, 'windows') && '.exe' || '' }}" --clobber --repo "$GITHUB_REPOSITORY"
