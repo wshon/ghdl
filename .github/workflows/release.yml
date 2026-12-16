@@ -3,7 +3,7 @@ name: Release
 on:
   push:
     tags:
-      - 'v*'
+      - "v*"
 
 permissions:
   contents: write
@@ -14,26 +14,30 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - os: ubuntu-latest
-            target: x86_64-linux-gnu
-          - os: ubuntu-latest
-            target: aarch64-linux-gnu
-          - os: ubuntu-latest
-            target: x86_64-linux-musl
-          - os: ubuntu-latest
-            target: aarch64-linux-musl
-          - os: windows-latest
-            target: x86_64-windows
-            bin: ghdl.exe
-          - os: windows-latest
-            target: aarch64-windows
-            bin: ghdl.exe
-          - os: macos-latest
-            target: aarch64-macos
-            bin: ghdl
-          - os: macos-13
-            target: x86_64-macos
-            bin: ghdl
+          - target: x86_64-linux-musl
+            os: ubuntu-latest
+            name: ghdl-x86_64-linux-musl
+          - target: aarch64-linux-musl
+            os: ubuntu-latest
+            name: ghdl-aarch64-linux-musl
+          - target: x86_64-linux-gnu
+            os: ubuntu-latest
+            name: ghdl-x86_64-linux-gnu
+          - target: aarch64-linux-gnu
+            os: ubuntu-latest
+            name: ghdl-aarch64-linux-gnu
+          - target: x86_64-windows
+            os: ubuntu-latest
+            name: ghdl-x86_64-windows.exe
+          - target: aarch64-windows
+            os: ubuntu-latest
+            name: ghdl-aarch64-windows.exe
+          - target: x86_64-macos
+            os: ubuntu-latest
+            name: ghdl-x86_64-macos
+          - target: aarch64-macos
+            os: ubuntu-latest
+            name: ghdl-aarch64-macos
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
@@ -41,13 +45,13 @@ jobs:
         with:
           version: 0.17.1
       - name: Build
-        run: zig build -Dtarget=${{ matrix.target }}
-        shell: bash
-      - name: Rename
+        run: zig build -Drelease -Dtarget=${{ matrix.target }}
+      - name: Collect
         run: |
-          cp zig-out/bin/${{ matrix.bin || 'ghdl' }} ghdl-${{ matrix.target }}
-        shell: bash
-      - uses: softprops/action-gh-release@v2
-        with:
-          files: ghdl-${{ matrix.target }}*
-          generate_release_notes: true
+          ls -la zig-out/bin/
+          cp zig-out/bin/ghdl* /tmp/artifact.bin || true
+          ls -la /tmp/artifact.bin
+      - name: Upload
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload ${{ github.ref_name }} /tmp/artifact.bin --clobber
