@@ -15,30 +15,22 @@ jobs:
       matrix:
         include:
           - target: x86_64-linux-musl
-            os: ubuntu-latest
             name: ghdl-x86_64-linux-musl
           - target: aarch64-linux-musl
-            os: ubuntu-latest
             name: ghdl-aarch64-linux-musl
           - target: x86_64-linux-gnu
-            os: ubuntu-latest
             name: ghdl-x86_64-linux-gnu
           - target: aarch64-linux-gnu
-            os: ubuntu-latest
             name: ghdl-aarch64-linux-gnu
           - target: x86_64-windows
-            os: ubuntu-latest
             name: ghdl-x86_64-windows.exe
           - target: aarch64-windows
-            os: ubuntu-latest
             name: ghdl-aarch64-windows.exe
           - target: x86_64-macos
-            os: ubuntu-latest
             name: ghdl-x86_64-macos
           - target: aarch64-macos
-            os: ubuntu-latest
             name: ghdl-aarch64-macos
-    runs-on: ${{ matrix.os }}
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: mlugg/setup-zig@v2
@@ -49,4 +41,8 @@ jobs:
       - name: Upload
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release upload "${{ github.ref_name }}" "zig-out/bin/ghdl${{ endsWith(matrix.target, 'windows') && '.exe' || '' }}" --clobber --repo "$GITHUB_REPOSITORY"
+          NAME: ${{ matrix.name }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          echo "uploading zig-out/bin/ghdl as $NAME to $TAG"
+          gh release upload "$TAG" "zig-out/bin/ghdl" --clobber --repo "$GITHUB_REPOSITORY"
