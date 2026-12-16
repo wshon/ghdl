@@ -1,1 +1,43 @@
-[CONTEXT OFFLOADED] Historical argument 'content' is stored in /var/minis/offloads/tools/nm-context-arguments-7663847c3b78e6386e07679693991f36052924328d8b318a67c4b462c7243304.json. This is a reference, not the original argument. Read the JSON before reusing its value.
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    strategy:
+      matrix:
+        include:
+          - target: x86_64-linux-musl
+          - target: aarch64-linux-musl
+          - target: x86_64-linux-gnu
+            name: ghdl-x86_64-linux-gnu
+          - target: aarch64-linux-gnu
+            name: ghdl-aarch64-linux-gnu
+          - target: x86_64-windows
+            name: ghdl-x86_64-windows.exe
+          - target: aarch64-windows
+            name: ghdl-aarch64-windows.exe
+          - target: x86_64-macos
+          - target: aarch64-macos
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: mlugg/setup-zig@v2
+        with:
+          version: 0.17.1
+      - name: Build
+        run: zig build -Dtarget=${{ matrix.target }}
+      - name: Collect artifact
+        run: |
+          out="zig-out/bin/ghdl"
+          [ -f "$out" ] || out=$(find . -name ghdl -type f | head -1)
+          cp "$out" "ghdl-${{ matrix.name || matrix.target }}"
+          ls -la ghdl-*
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: ghdl-*
