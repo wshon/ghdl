@@ -42,7 +42,11 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           NAME: ${{ matrix.name }}
+          TARGET: ${{ matrix.target }}
           TAG: ${{ github.ref_name }}
         run: |
-          echo "uploading zig-out/bin/ghdl as $NAME to $TAG"
-          gh release upload "$TAG" "zig-out/bin/ghdl" --clobber --repo "$GITHUB_REPOSITORY"
+          BIN="zig-out/bin/ghdl"
+          case "$TARGET" in *windows*) BIN="zig-out/bin/ghdl.exe";; esac
+          echo "uploading $BIN as $NAME to $TAG"
+          gh release upload "$TAG" "$BIN#ghdl-$TARGET${BIN#*.}" --clobber --repo "$GITHUB_REPOSITORY" 2>/dev/null || \
+          gh release create "$TAG" "$BIN#ghdl-$TARGET${BIN#*.}" --repo "$GITHUB_REPOSITORY"
